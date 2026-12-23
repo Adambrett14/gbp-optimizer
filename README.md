@@ -1,5 +1,7 @@
 # Review Whisperer
 
+[Open Review Whisperer](https://review-whisperer.vercel.app)
+
 Turn messy customer feedback into an Insider Report with numbered sources, a Google Business Profile review and a 30-day action plan. Built by Brett Levy.
 
 ## Try it

@@ -101,7 +101,8 @@ export function reportSections(report) {
       heading:'How to read the findings',
       text:'Only written reviews contribute to sentiment and topic counts. ' +
         (!sample && report.excerptCount ? 'The analysis combines these counts with ' + count(report.excerptCount, 'selected excerpt') + '. ' : '') +
-        'Missing dates and replies may reflect gaps in the input. Check the numbered excerpts before acting on an interpretation.',
+        'Missing dates and replies may reflect gaps in the input. Check the numbered excerpts before acting on an interpretation.' +
+        (report.omitted ? ' Omitted '+report.omitted+' incomplete or unsupported report items.' : ''),
       source:profile?.trim()
         ? 'Profile suggestions use the supplied business details. Confirm the facts on the live listing before editing.'
         : 'No profile text was supplied. Treat profile suggestions as checks to make on the live listing.',

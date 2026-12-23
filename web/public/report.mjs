@@ -94,6 +94,7 @@ export function showReport(report,send,back) {
   metrics.replaceChildren(...counts.map(([label,group])=>button(label,()=>openReviews('Customer reviews',group,choose))));
   $('scope').textContent=sample?'This walkthrough uses prepared findings, topic-based answers and draft templates for a fictional business. Your own reviews use the selected AI provider.':
     'All '+written+' written reviews were analyzed. The report uses topic totals and '+report.excerptCount+' selected excerpts. '+report.duplicates+' duplicates removed · '+report.skipped+' entries skipped. Check the evidence before acting. A reference can point to a real review and still misinterpret it.';
+  if(report.omitted) $('scope').textContent+=' Omitted '+report.omitted+' incomplete or unsupported report items.';
   const print=()=>preparePrint(report);
   window.onbeforeprint=print;
   $('print').onclick=()=>{print(); window.print();};

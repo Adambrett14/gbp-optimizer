@@ -136,6 +136,13 @@ test('reports, replies and questions reject fabricated references and ungrounded
   await assert.rejects(run(reply,{draft:'x'.repeat(2501)}),status(502));
 });
 
+test('one uncited draft cannot obscure valid findings or show up as verified content',async()=>{
+  const result=await run(report,{...narrative,listing:[{...card,refs:[]},card,{...card,refs:[7,29]}]});
+  assert.equal(result.omitted,2);
+  assert.deepEqual(result.listing,[card]);
+  assert.deepEqual(result.insights,[card]);
+});
+
 test('provider status, schema, timeout and cancellation failures are sanitized and never retried',async()=>{
   for(const [code,expected,credentials] of [
     [429,429,{}],[402,429,openai],[401,401,openai],[403,503,{}],[503,503,{}],

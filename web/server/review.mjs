@@ -28,11 +28,12 @@ const cite = 'Cite only integer ids present in evidence. Each refs array must co
 const synthesize = [
   'Create an Insider Report for the operator. Use aggregate counts for frequency, and evidence snippets for examples. Sample size matters. Distinguish observation from plausible causes and tell the operator how to check them.',
   'Return {"insights":[{"kind":"Blind spot","title":"Short headline","detail":"Finding, evidence and why it matters.","refs":[1]}],"actions":[{"kind":"Week 1 · High impact · Low effort","title":"Action","detail":"Owner, task and measure","refs":[1]}],"listing":[{"kind":"Profile check","title":"Heading","detail":"Recommendation","refs":[1]}]}.',
-  'Write 2 to 4 distinct insights if supported. Look for hidden selling points, exact customer language, pain points, mixed signals and early warnings. Avoid extrapolation.',
+  'Write up to 3 distinct insights if supported. Look for hidden selling points, exact customer language, pain points, mixed signals and early warnings. Avoid extrapolation.',
   'Give a prioritized 30 day plan of 2 or 3 steps with time frame, estimated effort and impact in kind.',
   'For listing, compare supplied profile claims with reviews. Include a Profile check about a discrepancy, missing strength or promise to verify. If no profile, never imply you read it.',
   'Also include listing cards with kinds Description, Category, Google post and FAQ. Put concise copy drafts in detail. Use supplied business facts only. If information is missing, give a specific suggestion or question to verify for that card instead of inventing copy. No fake customer posts or unverified claims.',
-  'Keep each detail under 55 words. No numerical score. For sparse input give cautious, specific next steps.',cite
+  'Keep each detail under 36 words. No numerical score. For sparse input give cautious, specific next steps.',cite,
+  'EVERY card in all three arrays must have kind, title, detail as strings and refs as a NONEMPTY array of integers from evidence. For profile drafts cite the customer observation that motivates the copy. Omit any card lacking relevant customer evidence. Never use the example ID unless present.'
 ].join(' ');
 const qa = 'Answer the question about this feedback only in at most 110 words. Use {"answer":"...","refs":[1,2]}. If the excerpts do not support an answer, say so and use an empty refs array. '+cite;
 const reply = 'Draft one brief public response in the requested tone, grounded in the selected review. Acknowledge the specific issue, suggest a practical next step when warranted. Avoid admissions, personal names, compensation, unverified claims, promises and contact details. Return {"draft":"..."} only.';
@@ -97,11 +98,23 @@ function parse(raw,input,model,key) {
     check(!ids.size);
     return {model,items};
   }
-  function cards(list) {
+  let omitted=0;
+  function cards(list,section) {
     check(Array.isArray(list) && list.length && list.length<=8);
-    return list.map(c=>({kind:clean(c?.kind,160), title:clean(c.title,220),detail:clean(c.detail),refs:references(c.refs)}));
+    const accepted=[];
+    for (const c of list) {
+      try {
+        accepted.push({kind:clean(c?.kind,160), title:clean(c.title,220),detail:clean(c.detail),refs:references(c.refs)});
+      } catch (error) {
+        if (!(error instanceof ReviewError)) throw error;
+        // Never salvage a bad citation by assigning it to a different review.
+        omitted++;
+      }
+    }
+    if (!accepted.length) throw new ReviewError(502,'The model did not provide valid review links for the '+section+'. Retry the report with your completed batches.');
+    return accepted;
   }
-  return {model,insights:cards(data.insights),actions:cards(data.actions),listing:cards(data.listing)};
+  return {model,insights:cards(data.insights,'findings'),actions:cards(data.actions,'plan'),listing:cards(data.listing,'profile suggestions'),omitted};
 }
 
 function rejected(status, personal) {
