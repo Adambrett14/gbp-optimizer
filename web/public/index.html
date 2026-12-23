@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fdfdfb">
+<meta name="description" content="Turn messy reviews into a source-linked Insider Report, a Google Business Profile check and a 30-day plan. Built by Brett Levy.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Review Whisperer | Customer feedback &amp; Google profile insights">
+<meta property="og:description" content="See what customers praise, where the business falls short and what to fix first. Try a fictional business with 360 reviews.">
+<meta property="og:image" content="/review-whisperer.png">
+<meta property="og:image:width" content="1734"><meta property="og:image:height" content="907">
+<meta property="og:image:alt" content="Review Whisperer with a pair of concentric quotation marks">
+<title>Review Whisperer — Customer feedback &amp; Google profile insights</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <div class="brand"><img src="/mark.svg" alt="" width="42" height="32">Review Whisperer</div>
+  <nav>
+    <button id="guide" aria-haspopup="dialog" aria-label="How it works"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.8 2.4c-1 .7-1.8 1-1.8 2.2M12 17h.01"/></svg><span>How it works</span></button>
+    <button id="settings" class="outline" aria-haspopup="dialog"><span id="modelName">Gemma 4 31B</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  </nav>
+</div></header>
+<main>
+<section id="home">
+  <div class="hero row">
+    <h1>Read between<br><span>the reviews.</span></h1>
+    <svg class="arch" viewBox="0 0 387 249" aria-hidden="true">
+      <g id="quote"><path d="M95 183A89 89 0 1 1 182 94Q182 171 28 244Q89 206 95 183Z"/>
+<path d="M95 175A81 81 0 1 1 174 94Q174 167 28 244Q102 201 95 175Z"/>
+<path d="M95 167A73 73 0 1 1 166 94Q166 163 28 244Q115 196 95 167Z"/>
+<path d="M95 159A65 65 0 1 1 158 94Q158 159 28 244Q128 191 95 159Z"/>
+<path d="M95 151A57 57 0 1 1 150 94Q150 155 28 244Q141 186 95 151Z"/>
+<path d="M95 143A49 49 0 1 1 142 94Q142 151 28 244Q154 181 95 143Z"/>
+<path d="M95 135A41 41 0 1 1 134 94Q134 147 28 244Q167 176 95 135Z"/></g><use href="#quote" x="199"/>
+    </svg>
+  </div>
+  <p class="intro">Find out what customers love, what gets in their way and what to fix first.</p>
+  <form id="form" autocomplete="off">
+    <div class="row label">
+      <label for="source">Customer reviews</label>
+      <button type="button" class="link" id="sample"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>Try a sample business</button>
+    </div>
+    <div id="paper" class="panel">
+      <textarea id="source" autocomplete="off" spellcheck="false" placeholder="Paste reviews from Google, Yelp, Facebook or anywhere else. Messy is fine. Leave a blank line between reviews if you can." aria-describedby="privacy"></textarea>
+      <div class="row tools">
+        <input id="file" type="file" multiple accept=".txt,.csv,.tsv,.json,.jsonl,.ndjson" hidden>
+        <button type="button" id="upload" class="link"><svg viewBox="0 0 24 24"><path d="M20 11 11 20a6 6 0 0 1-8.5-8.5L12 2a4.1 4.1 0 0 1 5.8 5.8l-9.3 9.3a2.2 2.2 0 0 1-3.1-3.1l8.4-8.4"/></svg>Add files</button>
+        <span id="hint">TXT, CSV, TSV, JSON</span>
+        <select id="channel" aria-label="Source for pasted reviews">
+          <option value="">Auto-detect source</option><option>Google</option><option>Yelp</option><option>Facebook</option><option>Tripadvisor</option><option>Apartments.com</option><option>Trustpilot</option><option>Other</option>
+        </select>
+        <button type="button" id="add" class="link" hidden>+ Add batch</button>
+      </div>
+    </div>
+    <div id="imports" hidden>
+      <div class="row"><button type="button" id="preview" class="link"></button><button type="button" id="clear" class="link">Clear all</button></div>
+      <div id="batches"></div><small id="warnings"></small>
+    </div>
+    <details id="extra"><summary>Add business details <span>Optional</span></summary>
+      <input id="name" maxlength="100" aria-label="Business name" placeholder="Business name">
+      <textarea id="profile" maxlength="3000" aria-label="Google profile or website text" placeholder="Paste your Google Business Profile or website text to compare promises with customer experiences. Include hours, services, category, photos or location. Links alone won’t work."></textarea>
+    </details>
+    <div class="row submit">
+      <div class="copy"><strong id="usage">Get an Insider Report and a 30-day plan</strong><p id="privacy"></p></div>
+      <button type="submit" class="primary" id="go"><span id="goText">Analyze reviews</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    </div>
+    <p id="error" role="alert" hidden></p>
+  </form>
+</section>
+<section id="working" class="state" hidden>
+  <div class="row statusRow"><div><h2>Reading your reviews…</h2><p id="status" role="status"></p></div><button id="stop" class="outline">Pause</button></div>
+  <div class="progress" aria-hidden="true"></div>
+</section>
+<section id="done" hidden>
+  <div class="row lower">
+    <button id="back" class="link">← Back to reviews</button>
+    <button id="print" class="link">Print</button>
+    <button id="download" class="outline">Download PDF <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+  </div>
+  <div id="mode" class="eyebrow"></div>
+  <h1 id="title" tabindex="-1">Insider <span>Report</span></h1>
+  <div id="business"></div>
+  <div id="metrics"></div><div id="tabs" role="group" aria-label="Report sections"></div>
+  <div id="view"></div><p class="note" id="scope"></p>
+</section>
+</main>
+<footer><div class="wrap row"><span>Built by <b>Brett Levy</b></span><button class="link" id="privacyBtn">Privacy &amp; data</button></div></footer>
+<div id="printout" hidden></div>
+<dialog id="help"><div class="dialog">
+  <div class="row"><h2>How it works</h2><button aria-label="Close" class="close">×</button></div>
+  <ol>
+    <li>Collect feedback you have permission to use for one business. Expand long reviews and paste them here. Choose the source if it’s unclear. Click <b>Add batch</b> to keep going or drop in several exports at once.</li>
+    <li>Check the preview for missing reviews, owner replies or awkward splits. We group plain text by blank lines, or by line if there are no gaps. CSV and TSV files need headers such as review, source, date and rating.</li>
+    <li>Add profile text for a comparison. Click <b>Analyze reviews</b> to process every written review, then follow the numbered sources to check each finding.</li>
+    <li>Explore patterns, draft a reply, ask about the evidence or save the report. Nothing is posted for you.</li>
+  </ol>
+  <p>Try a sample business for a prepared, fictional example with 360 reviews. It runs in your browser without using credits.</p>
+</div></dialog>
+<dialog id="data"><div class="dialog">
+  <div class="row"><h2>Privacy &amp; data</h2><button aria-label="Close" class="close">×</button></div>
+  <p>We only analyze feedback you provide. Files and pasted text are read in this tab. Remove personal, confidential or sensitive details first. Basic email, phone and key masking can miss things.</p>
+  <p>Analyze sends review text in batches and uses counts, selected excerpts and any profile text to write the report. Ask sends your question with counts, profile text and selected excerpts. Reply sends the selected review and tone. Each uses our server and MetaForge’s Ollama Cloud connection or your chosen OpenAI account.</p>
+  <p>No account or saved review history. Reloading clears this session. Downloads, printouts and copies can include original excerpts and stay on your device. Each provider has its own data policies.</p>
+</div></dialog>
+<dialog id="model"><form id="provider" class="dialog">
+  <div class="row"><h2>Choose a model</h2><button type="button" aria-label="Close" class="close">×</button></div>
+  <label class="choice"><input type="radio" name="model" value="ollama" checked><span>Gemma 4 31B<small>Ollama Cloud through MetaForge. Uses the shared allowance of 100 calls per UTC day.</small></span></label>
+  <label class="choice"><input type="radio" name="model" value="openai"><span>OpenAI · GPT-5.4 mini<small>Use your own API key. OpenAI charges your account for each request.</small></span></label>
+  <div id="keyRow" hidden><input id="key" type="password" aria-label="OpenAI API key" placeholder="OpenAI API key" autocomplete="off" spellcheck="false" maxlength="503">
+    <small>The key stays in this tab’s memory and passes through the server to OpenAI when used. Reload or select Gemma to clear it.</small></div>
+  <button type="submit" class="primary">Save choice</button>
+</form></dialog>
+<dialog id="sources"><div class="dialog">
+  <div class="row"><h2 id="sourceTitle">Reviews</h2><button aria-label="Close" class="close">×</button></div>
+  <input type="search" id="search" aria-label="Search reviews" placeholder="Search reviews, sources or dates" autocomplete="off">
+  <div id="results"></div>
+  <button id="more" class="outline">Show more</button>
+</div></dialog>
+</body>
+</html>
