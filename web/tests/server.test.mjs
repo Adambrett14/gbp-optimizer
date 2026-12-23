@@ -136,6 +136,18 @@ test('reports, replies and questions reject fabricated references and ungrounded
   await assert.rejects(run(reply,{draft:'x'.repeat(2501)}),status(502));
 });
 
+test('line format preserves quotes, validates citations and rejects missing sections',async()=>{
+  const text=['INSIGHT|Blind spot|Timing|The sign says "open" but the doors were locked.|7',
+    'ACTION|Week 1|Confirm schedule|Check Saturday staffing.|[7]',
+    'PROFILE|Check|Hours|Ask when the shop opens.|#7',
+    'PROFILE|Draft|Invalid source|Do not publish.|#8'].join('\n');
+  const data=await run(report,text);
+  assert.equal(data.omitted,1);
+  assert.deepEqual(data.actions[0].refs,[7]);
+  assert.match(data.insights[0].detail,/"open"/);
+  await assert.rejects(run(report,text.replace('ACTION','other')),status(502));
+});
+
 test('one uncited draft cannot obscure valid findings or show up as verified content',async()=>{
   const result=await run(report,{...narrative,listing:[{...card,refs:[]},card,{...card,refs:[7,29]}]});
   assert.equal(result.omitted,2);
